@@ -8,13 +8,14 @@
 #include "MessagingSystem.h"
 #include "UI.h"
 
+#include "Leaderboard.h"
 
 
 class GameManager {
 public:
     GameManager(sf::RenderWindow* window);
     void initialize();
-    void update(float dt);
+    void update(float dt, sf::RenderWindow* window);
     void loseLife();
     void render();
     void levelComplete();
@@ -34,10 +35,16 @@ private:
     float _timeLastPowerupSpawned;
     int _lives;
     bool _levelComplete;
+    bool _mouse = false;
     std::pair<POWERUPS, float> _powerupInEffect;
 
     sf::Font _font;
     sf::Text _masterText;
+
+    bool nameGiven = false;
+    float delay = 0;
+    std::string name;
+    Leaderboard leaderboard;
 
     sf::RenderWindow* _window;
     Paddle* _paddle;
@@ -48,5 +55,5 @@ private:
     UI* _ui;
 
     static constexpr float PAUSE_TIME_BUFFER = 0.5f;
-    static constexpr float POWERUP_FREQUENCY = 7.5f;    // time between minimum powerup spawn
+    static constexpr float POWERUP_FREQUENCY = 7.5f;
 };

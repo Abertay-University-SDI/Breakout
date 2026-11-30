@@ -20,6 +20,9 @@ public:
 private:
 	GameManager* _gameManager;
 	
+	sf::RectangleShape _powerupBar;
+	const float MAX_POWERUP_TIME = 5.0f;
+
 	sf::RenderWindow* _window;
 	sf::Font _font;
 	sf::Text _powerupText;

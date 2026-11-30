@@ -16,6 +16,12 @@ public:
     void setFireBall(float duration);
 
 private:
+    sf::View _camera;
+    bool screenshake = false;
+    float shakeDuration = 0.0f;
+    float shakeStrength = 10.0f;
+    sf::Vector2f center;
+
     sf::CircleShape _sprite;
     sf::Vector2f _direction;
     sf::RenderWindow* _window;

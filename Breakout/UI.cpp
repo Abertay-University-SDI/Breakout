@@ -17,11 +17,17 @@ UI::UI(sf::RenderWindow* window, int lives, GameManager* gameManager)
 		newLife.setPosition((LIFE_RADIUS*2 + LIFE_PADDING) * i, LIFE_PADDING);
 		_lives.push_back(newLife);
 	}
+	
+
 	_powerupText.setCharacterSize(30);
 	_powerupText.setPosition(800, 10);
 	_powerupText.setFillColor(sf::Color::Cyan);
 	_font.loadFromFile("font/montS.ttf");
 	_powerupText.setFont(_font);
+
+	_powerupBar.setPosition(800, 10);
+	_powerupBar.setSize(sf::Vector2f(200.f, 35.f));
+	_powerupBar.setFillColor(sf::Color(0, 255, 255, 100));
 }
 
 UI::~UI()
@@ -31,6 +37,12 @@ UI::~UI()
 
 void UI::updatePowerupText(std::pair<POWERUPS, float> powerup)
 {
+
+	float progress = powerup.second / MAX_POWERUP_TIME;
+
+	_powerupBar.setSize(sf::Vector2f(200.f * progress, 35.f));
+	_powerupBar.setPosition((800 - (200.f * progress)), 10);
+
 	std::ostringstream oss;
 
 	switch (powerup.first)
@@ -78,5 +90,6 @@ void UI::render()
 	for (sf::CircleShape life : _lives)
 	{
 		_window->draw(life);
+		_window->draw(_powerupBar);
 	}
 }

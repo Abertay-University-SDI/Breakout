@@ -7,6 +7,8 @@ Paddle::Paddle(sf::RenderWindow* window)
     _sprite.setFillColor(sf::Color::Cyan);
     _sprite.setPosition((window->getSize().x - _width) / 2.0f, window->getSize().y - 50.0f);
     _sprite.setSize(sf::Vector2f(_width, PADDLE_HEIGHT));
+    _offset = window->getPosition().x;
+    _offset += (_sprite.getSize().x / 2);
 }
 
 Paddle::~Paddle()
@@ -33,8 +35,28 @@ void Paddle::moveRight(float dt)
     }
 }
 
-void Paddle::update(float dt)
+void Paddle::MouseMove(float dt)
 {
+    float position = _sprite.getPosition().x;
+    float mousePosition = sf::Mouse::getPosition().x;
+
+    if ((mousePosition - _offset < position) && position > 0)
+    {
+        _sprite.move(sf::Vector2f(-dt * PADDLE_SPEED, 0));
+    }
+    else if ((mousePosition - _offset > position) && position < _window->getSize().x - _width)
+    {
+        _sprite.move(sf::Vector2f(dt * PADDLE_SPEED, 0));
+    }
+}
+
+
+
+void Paddle::update(float dt, sf::RenderWindow* window)
+{
+    _offset = window->getPosition().x;
+    _offset += (_sprite.getSize().x / 2);
+
     if (_timeInNewSize > 0)
     {
         _timeInNewSize -= dt;
