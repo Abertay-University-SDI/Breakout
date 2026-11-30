@@ -28,7 +28,7 @@ void GameManager::initialize()
     _brickManager->createBricks(5, 10, 80.0f, 30.0f, 5.0f);
 }
 
-void GameManager::update(float dt)
+void GameManager::update(float dt, sf::RenderWindow* window)
 {
     _powerupInEffect = _powerupManager->getPowerupInEffect();
     _ui->updatePowerupText(_powerupInEffect);
@@ -43,6 +43,18 @@ void GameManager::update(float dt)
     if (_levelComplete)
     {
         _masterText.setString("Level completed.");
+        // output message
+        _masterText.setString("Enter your name in the console.");
+        // give time for the messages to print, it needs it
+        delay += dt;
+        // and make sure to only run this once
+        if (delay > 0.5f && !nameGiven)
+        {
+            std::getline(std::cin, name);
+            nameGiven = true;
+            leaderboard.saveScore(name, 1000000 / _time);
+        }
+
         return;
     }
     // pause and pause handling
@@ -78,11 +90,35 @@ void GameManager::update(float dt)
     }
 
     // move paddle
+    // i swear there used to be a pressed this frame or something similar
+    static bool hWasPressed = false;
+    bool hPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::H);
+    // Anyways, if i cant find it, the work around it. Runs once when H is initially pressed
+    if (hPressed && !hWasPressed)
+    {
+        if (!_mouse) { _mouse = true; }
+        else { _mouse = false; }
+    }
+    hWasPressed = hPressed;
+
+    /*if (sf::Keyboard::isKeyPressed(sf::Keyboard::H))  // previous setup, save for plan b if all else fails
+
+    {
+        if (!_mouse) { _mouse = true; }
+        else { _mouse = false; }
+    }
+    */
+
+    if (_mouse) { _paddle->MouseMove(dt); }
+    else {
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::D)) _paddle->moveRight(dt);
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::A)) _paddle->moveLeft(dt);
+    }
+
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::V)) _levelComplete = true;;
 
     // update everything 
-    _paddle->update(dt);
+    _paddle->update(dt, window);
     _ball->update(dt);
     _powerupManager->update(dt);
 }
@@ -92,7 +128,6 @@ void GameManager::loseLife()
     _lives--;
     _ui->lifeLost(_lives);
 
-    // TODO screen shake.
 }
 
 void GameManager::render()

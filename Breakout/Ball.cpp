@@ -8,6 +8,8 @@ Ball::Ball(sf::RenderWindow* window, float velocity, GameManager* gameManager)
     _sprite.setRadius(RADIUS);
     _sprite.setFillColor(sf::Color::Cyan);
     _sprite.setPosition(0, 300);
+
+    center = _camera.getCenter();
 }
 
 Ball::~Ball()
@@ -90,11 +92,40 @@ void Ball::update(float dt)
     {
         _direction.y *= -1; // Bounce vertically
     }
+
+
+    if (collisionResponse == 1 || collisionResponse == 2)
+    {
+        screenshake = true;
+        shakeDuration = 0.3f;
+    }
+
+    if (shakeDuration > 0.0f)
+    {
+        shakeDuration -= dt;
+        _camera.getSize();
+        _camera.getCenter();
+
+        float offsetX = (static_cast<float>((rand() % 2001) - 1000) / 1000.0f) * shakeStrength;
+        float offsetY = (static_cast<float>((rand() % 2001) - 1000) / 1000.0f) * shakeStrength;
+        _camera.setCenter(center);
+        _camera.setCenter(
+            _camera.getCenter().x + offsetX,
+            _camera.getCenter().x + offsetY
+        );
+        
+    }
+    else
+    {
+        _camera.setCenter(center);
+    }
+
 }
 
 void Ball::render()
 {
     _window->draw(_sprite);
+    _window->setView(_camera);
 }
 
 void Ball::setVelocity(float coeff, float duration)
